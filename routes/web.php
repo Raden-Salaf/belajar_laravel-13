@@ -1,0 +1,79 @@
+<?php
+
+use App\Http\Controllers\InstructorController;
+use App\Http\Controllers\KeyController;
+use App\Http\Controllers\LatihanController;
+use App\Http\Controllers\LockerController;
+use App\Http\Controllers\LoginController;
+use App\Http\Controllers\MajorController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\RoleController;
+use App\Http\Controllers\StudentController;
+use App\Http\Controllers\UserController;
+use App\Http\Middleware\PreventBackHistory;
+use Illuminate\Support\Facades\Route;
+
+// Route::get('/', function () {
+//     return view('welcome');
+// });
+
+// Cara memanggil controller dengan menggunakan route yang simple
+// Route::get('latihan', [LatihanController::class, 'index']);
+
+// Cara memanggil controller dengan menggunakan route yang lebih kompleks
+// kalo pake ini, tidak perlu import controller di atas, karena sudah menggunakan namespace lengkap
+Route::get('latihan', [LatihanController::class, 'index']);
+Route::get('tambah', [LatihanController::class, 'tambah'])->name('tambah'); // -> ini tambahan untuk yang menggunakan url Route
+Route::get('kurang', [LatihanController::class, 'kurang'])->name('kurang');
+Route::get('kali', [LatihanController::class, 'kali'])->name('kali');
+Route::get('bagi', [LatihanController::class, 'bagi'])->name('bagi');
+
+Route::post('action-tambah', [LatihanController::class, 'actionTambah'])->name('action-tambah');
+Route::post('action-kurang', [LatihanController::class, 'actionKurang'])->name('action-kurang');
+Route::post('action-kali', [LatihanController::class, 'actionKali'])->name('action-kali');
+Route::post('action-bagi', [LatihanController::class, 'actionBagi'])->name('action-bagi');
+
+// Profiles
+Route::get('profile', [ProfileController::class, 'index'])
+    ->name('profile')
+    ->middleware(['auth', PreventBackHistory::class]);
+
+// Login page
+Route::get('login', [LoginController::class, 'index'])->name('login');
+
+// route untuk action login -> dimana ini insert data login sesuai dengan akun yang sudah dibuat di database
+Route::post('action-login', [LoginController::class, 'actionLogin'])->name('action-login');
+// route untuk action logout -> dimana ini akan menghapus session login dan mengembalikan ke halaman login
+Route::post('action-logout', [LoginController::class, 'actionLogout'])->name('action-logout');
+
+Route::get('dashboard', function () {
+    return view('dashboard.index');
+})->middleware(['auth', PreventBackHistory::class]); // ini untuk membatasi akses ke halaman dashboard hanya untuk yang sudah login saja, karena sudah menggunakan middleware auth, maka jika belum login akan otomatis diarahkan ke halaman login
+
+// Resource : GET, POST, PUT, DELETE
+Route::resource('user', UserController::class);
+// Role Controller
+Route::resource('role', RoleController::class);
+
+// Locker Controller
+Route::resource('locker', LockerController::class);
+
+// Route::get('locker', ())
+
+// Major
+Route::resource('major', MajorController::class);
+
+// Key
+Route::resource('key', KeyController::class);
+
+// Student
+Route::resource('student', StudentController::class);
+
+// Instructor
+
+Route::resource('instructor', InstructorController::class);
+
+// Route::get('user', [UserController::class, 'index'])->name('user.index');
+// Route::get('user.create', [UserController::class, 'create'])->name('user.create');
+// Route::post('user.store', [UserController::class, 'store'])->name('store');
+// 3 route di atas ini untuk menampilkan halaman user index, create, dan store, dimana ini akan memanggil method index, create, dan store di UserController, tapi kita bisa menyingkatnya dengan menggunakan Route::resource('user', [UserController::class]), maka secara otomatis akan membuat route untuk index, create, store, show, edit, update, dan destroy, jadi kita tidak perlu menulis satu persatu route untuk setiap method di UserController, tapi karena kita hanya ingin menggunakan index, create, dan store saja, maka kita bisa menulis route seperti di atas saja.
